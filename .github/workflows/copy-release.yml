@@ -1,0 +1,22 @@
+name: copy-release
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download verify publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl -fL -o ClientChatPro-Setup.exe https://github.com/liajoseph65-hue/clientchatpro/releases/download/v0.3.16/ClientChatPro-Setup.exe
+          echo "0909a52f23820c1a9ac9d71cac27b0abe3b968cbc00154e50ecde6fe9dbe2d12  ClientChatPro-Setup.exe" | sha256sum -c -
+          ls -l ClientChatPro-Setup.exe
+          if gh release view v0.3.16 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload v0.3.16 ClientChatPro-Setup.exe --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create v0.3.16 ClientChatPro-Setup.exe --repo "$GITHUB_REPOSITORY" --title "ClientChatPro 0.3.16" --notes "Official ClientChatPro Windows download."
+          fi
